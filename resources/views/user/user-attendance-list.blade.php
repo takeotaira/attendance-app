@@ -48,14 +48,14 @@
                 <p class="table__description--item">{{ $attendanceRecord['clock_out'] }}</p>
             </td>
             <td class="table__description">
-                <p class="table__description--item">{{ $attendanceRecord['total_break_time'] ? \Carbon\Carbon::parse($attendanceRecord['total_break_time'])->format('G:i') : '' }}</p>
+                <p class="table__description--item">{{ $attendanceRecord['total_break_time'] }}</p>
             </td>
             <td class="table__description">
-                <p class="table__description--item">{{ $attendanceRecord['total_time'] ? \Carbon\Carbon::parse($attendanceRecord['total_time'])->format('G:i') : '' }}</p>
+                <p class="table__description--item">{{ $attendanceRecord['total_time'] }}</p>
             </td>
             <td class="table__description">
                 @if (!empty($attendanceRecord['id']))
-                <a class="table__item--detail-link" href="{{ url('/attendance/' . $attendanceRecord['id']) }}">詳細</a>
+                <a class="table__item--detail-link" href="{{ url('/attendance/detail/' . $attendanceRecord['id']) }}">詳細</a>
                 @endif
             </td>
         </tr>
