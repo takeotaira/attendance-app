@@ -13,16 +13,51 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Actions\RedirectIfTwoFactorAuthenticatable;
 use Laravel\Fortify\Fortify;
+use App\Models\User;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Hash;
+use Laravel\Fortify\Contracts\LoginResponse;
 
 class FortifyServiceProvider extends ServiceProvider
 {
     public function register(): void
-        {
-            $this->app->bind(
-                \Laravel\Fortify\Http\Requests\LoginRequest::class,
-                \App\Http\Requests\LoginRequest::class,
-            );
-        }
+    {
+        $this->app->bind(
+            \Laravel\Fortify\Http\Requests\LoginRequest::class,
+            \App\Http\Requests\LoginRequest::class,
+        );
+
+        $this->app->instance(LoginResponse::class, new class implements LoginResponse {
+            public function toResponse($request)
+            {
+                if ($request->wantsJson()) {
+                    return response()->json(['two_factor' => false]);
+                }
+
+                if ($request->routeIs('admin.login.store')) {
+                    $request->session()->forget('url.intended');
+
+                    return redirect('/admin/attendance/list');
+                }
+
+                return redirect()->intended(config('fortify.home'));
+            }
+        });
+
+        $this->app->instance(
+            \Laravel\Fortify\Contracts\LogoutResponse::class,
+            new class implements \Laravel\Fortify\Contracts\LogoutResponse {
+                public function toResponse($request)
+                {
+                    if ($request->wantsJson()) {
+                        return response()->noContent();
+                    }
+
+                    return redirect($request->is('admin/logout') ? '/admin/login' : '/login');
+                }
+            },
+        );
+    }
 
     public function boot(): void
     {
@@ -42,6 +77,20 @@ class FortifyServiceProvider extends ServiceProvider
 
         RateLimiter::for('two-factor', function (Request $request) {
             return Limit::perMinute(5)->by($request->session()->get('login.id'));
+        });
+        Gate::define('access-admin', fn (User $user): bool => (bool) $user->admin_status);
+
+        Fortify::authenticateUsing(function (Request $request): ?User {
+            $user = User::query()
+                ->where('email', $request->input('email'))
+                ->where('admin_status', $request->routeIs('admin.login.store'))
+                ->first();
+
+            if ($user && Hash::check($request->input('password'), $user->password)) {
+                return $user;
+            }
+
+            return null;
         });
     }
 }
