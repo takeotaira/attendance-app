@@ -1,9 +1,18 @@
-COACHTECH 勤怠管理アプリ
-環境構築
+# COACHTECH 勤怠管理アプリ
+
+## 環境構築
+
 1. Dockerを起動し、このリポジトリをクローンして、プロジェクトのルートディレクトリへ移動します。WindowsではWSLのターミナルで実行します。
+
 2. 初回セットアップ用の環境ファイルを作成します。
+
+   ```bash
    cp .env.example .env
-   .env の設定を以下に合わせます。
+   ```
+
+   `.env` の設定を以下に合わせます。
+
+   ```dotenv
    APP_URL=http://localhost
 
    DB_CONNECTION=mysql
@@ -19,7 +28,11 @@ COACHTECH 勤怠管理アプリ
    MAIL_USERNAME=null
    MAIL_PASSWORD=null
    MAIL_ENCRYPTION=null
+   ```
+
 3. PHPの依存関係をインストールし、Sailを起動します。
+
+   ```bash
    docker run --rm \
      -u "$(id -u):$(id -g)" \
      -v "$(pwd):/var/www/html" \
@@ -30,14 +43,24 @@ COACHTECH 勤怠管理アプリ
 
    ./vendor/bin/sail up -d --build
    ./vendor/bin/sail ps
-4. MySQLが healthy になったら、アプリケーションキーを生成し、マイグレーションとシーディングを実行します。
+   ```
+
+4. MySQLが `healthy` になったら、アプリケーションキーを生成し、マイグレーションとシーディングを実行します。
+
+   ```bash
    ./vendor/bin/sail artisan key:generate
    ./vendor/bin/sail artisan migrate --seed
-5. フロントエンドの依存関係をインストールし、Viteを起動します。
+   ```
+
+5. フロントエンドの依存関係をインストールし、Viteを起動します。起動後はターミナルを開いたままブラウザで確認します。
+
+   ```bash
    ./vendor/bin/sail npm install &&
    ./vendor/bin/sail npm run dev
-   VITE ... ready が表示されたら、ターミナルを開いたままブラウザでアプリにアクセスします。
-使用技術（実行環境）
+   ```
+
+## 使用技術（実行環境）
+
 - PHP 8.2.36
 - Laravel 10.50.5
 - MySQL 8.4
@@ -45,19 +68,25 @@ COACHTECH 勤怠管理アプリ
 - Laravel Fortify / Laravel Sanctum
 - Blade / Vite 5.4.21
 - Mailpit / PHPUnit
-ER図
 
-URL
-- 開発環境：http://localhost/
-- 一般ユーザーログイン：http://localhost/login
-- 管理者ログイン：http://localhost/admin/login
-- phpMyAdmin：http://localhost:8080/
-- Mailpit：http://localhost:8025/
-確認用ログイン情報
-権限	メールアドレス	パスワード
-一般ユーザー	user1@example.com	password
-一般ユーザー	user2@example.com	password
-管理者	user3@example.com	password
+## ER図
 
+![勤怠管理アプリのER図](er-diagram.png)
+
+## URL
+
+- 開発環境：[http://localhost/](http://localhost/)
+- 一般ユーザーログイン：[http://localhost/login](http://localhost/login)
+- 管理者ログイン：[http://localhost/admin/login](http://localhost/admin/login)
+- phpMyAdmin：[http://localhost:8080/](http://localhost:8080/)
+- Mailpit：[http://localhost:8025/](http://localhost:8025/)
+
+### 確認用ログイン情報
+
+| 権限 | メールアドレス | パスワード |
+|---|---|---|
+| 一般ユーザー | `user1@example.com` | `password` |
+| 一般ユーザー | `user2@example.com` | `password` |
+| 管理者 | `user3@example.com` | `password` |
 
 確認用アカウントはシーディングで作成され、メール認証済みです。
