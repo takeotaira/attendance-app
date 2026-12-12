@@ -8,9 +8,7 @@ use App\Http\Controllers\StaffController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::redirect('/', '/login');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/attendance/report', [\App\Http\Controllers\AttendanceReportController::class, 'index'])
