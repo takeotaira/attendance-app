@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\AttendanceStampController;
+use App\Http\Controllers\AdminAttendanceController;
 use App\Http\Controllers\CorrectionApplicationController;
 use App\Http\Controllers\StaffController;
 use Illuminate\Support\Facades\Route;
@@ -10,9 +12,12 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::middleware('auth')->group(function () {
-    Route::get('/attendance', [AttendanceController::class, 'index']);
-    Route::post('/attendance', [AttendanceController::class, 'store']);
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/attendance/report', [\App\Http\Controllers\AttendanceReportController::class, 'index'])
+        ->name('attendance.report');
+
+    Route::get('/attendance', [AttendanceStampController::class, 'index']);
+    Route::post('/attendance', [AttendanceStampController::class, 'store']);
 
     Route::get('/attendance/list', [AttendanceController::class, 'monthlyList']);
 
@@ -37,13 +42,13 @@ Route::middleware(['auth', 'can:access-admin'])->group(function () {
     Route::post('/admin/logout', [AuthenticatedSessionController::class, 'destroy'])
         ->name('admin.logout');
 
-    Route::get('/admin/attendance/list', [AttendanceController::class, 'dailyList']);
+    Route::get('/admin/attendance/list', [AdminAttendanceController::class, 'dailyList']);
 
-    Route::get('/admin/attendance/{id}', [AttendanceController::class, 'adminShow'])
+    Route::get('/admin/attendance/{id}', [AdminAttendanceController::class, 'adminShow'])
         ->whereNumber('id')
         ->name('admin.attendance.show');
 
-    Route::post('/admin/attendance/{id}', [AttendanceController::class, 'adminUpdate'])
+    Route::post('/admin/attendance/{id}', [AdminAttendanceController::class, 'adminUpdate'])
         ->whereNumber('id')
         ->name('admin.attendance.update');
 

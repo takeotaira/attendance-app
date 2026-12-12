@@ -5,6 +5,7 @@ export default defineConfig({
     plugins: [
         laravel({
             input: [
+                'resources/css/reports/index.css',
                 'resources/js/app.js',
                 'resources/css/sanitize.css',
                 'resources/css/common.css',
